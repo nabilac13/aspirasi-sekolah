@@ -1,27 +1,34 @@
 # Aspirasi Sekolah
 
-Aplikasi prototipe untuk menyampaikan pengaduan sarana sekolah dan memantau tindak lanjutnya. Antarmuka dibuat dengan React, sementara halaman disajikan melalui PHP.
+Aplikasi aspirasi sarana sekolah dengan antarmuka HTML, CSS, dan JavaScript, serta PHP untuk autentikasi sesi dan koneksi MySQL.
 
 ## Fitur
 
 - Formulir pengaduan dengan kategori, lokasi, dan uraian.
 - Riwayat laporan siswa, termasuk status dan umpan balik.
-- Mode admin untuk mencari laporan, memfilter status, dan memperbarui penanganan.
+- Halaman siswa untuk mengirim dan memantau laporan.
+- Halaman admin terpisah untuk mencari laporan, memfilter status, dan memperbarui penanganan.
+- Pendaftaran akun siswa dan login berbasis MySQL dengan password hash, pembatasan halaman berdasarkan peran, dan logout.
 - Penyimpanan data prototipe menggunakan `localStorage` di browser.
 
 ## Menjalankan aplikasi
 
-1. Pasang dan jalankan Apache melalui XAMPP.
+1. Pasang dan jalankan Apache serta MySQL melalui XAMPP. Aplikasi memerlukan PHP dengan ekstensi `PDO_MYSQL`; jangan buka file PHP langsung dari browser.
 2. Letakkan folder proyek ini di dalam direktori `htdocs`.
-3. Buka `http://localhost/web_pengaduan_sekolah/` di browser.
+3. Impor [`database.sql`](./database.sql) melalui phpMyAdmin atau MySQL.
+4. Secara default aplikasi memakai database `pengaduan_sarana_sekolah`, host `localhost`, user MySQL `root`, dan password kosong (konfigurasi default XAMPP). Untuk deployment, atur environment variable `ASPIRASI_DB_HOST`, `ASPIRASI_DB_NAME`, `ASPIRASI_DB_USER`, dan `ASPIRASI_DB_PASS`; jangan gunakan akun root.
+5. Buat akun pertama dari Command Prompt di folder proyek, misalnya `php create_user.php admin "Admin Sekolah" admin`. Masukkan kata sandi saat diminta. Tambahkan akun siswa dengan peran `siswa` dan NIS opsional; kata sandi disimpan sebagai hash.
+6. Buka `http://localhost/aspirasi-sekolah/`; pengguna yang belum masuk akan diarahkan ke halaman login. Akun admin akan masuk ke `admin.php`, akun siswa ke `index.php`.
 
-PHP digunakan untuk menyajikan halaman. React 18, Babel, dan font DM Sans/Manrope dimuat dari CDN, sehingga koneksi internet diperlukan saat membuka aplikasi. Gaya antarmuka menggunakan CSS di `index.php`.
+Halaman pendaftaran tersedia di `register.php`. Pendaftaran publik hanya membuat akun siswa; akun admin harus dibuat administrator lewat Command Prompt menggunakan `create_user.php`. Sesi memakai cookie HttpOnly/SameSite, token CSRF, query prepared statement, dan `password_hash`/`password_verify`.
 
-## Mode penggunaan
+## Halaman aplikasi
 
-Gunakan pilihan **Mode siswa** dan **Mode admin** di bagian atas untuk melihat alur masing-masing. Keduanya adalah mode demo, bukan autentikasi pengguna.
+Halaman siswa ada di `index.php`, sedangkan halaman admin ada di `admin.php`. Keduanya dilindungi sesi dan peran akun.
 
-Data laporan disimpan di browser pada perangkat yang sedang digunakan. Data tidak disimpan ke MySQL dan tidak dibagikan antar-browser atau perangkat. Skema awal database tersedia di [`database.sql`](./database.sql); skema tersebut belum dihubungkan ke antarmuka prototipe ini.
+Login sudah menggunakan MySQL, tetapi data aspirasi pada antarmuka masih berupa prototipe `localStorage`. Data laporan belum disimpan atau diambil dari tabel MySQL.
+
+Logo dan favicon tersedia di folder `assets/` dan dimuat menggunakan path relatif agar ikut tampil saat folder proyek di-deploy.
 
 ## Alur aplikasi
 
