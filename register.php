@@ -81,6 +81,7 @@ $escapedError = htmlspecialchars($error, ENT_QUOTES, 'UTF-8');
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
+  <script src="auth.js" defer></script>
 </head>
 <body class="login-page">
   <main class="login-layout">
@@ -114,7 +115,7 @@ $escapedError = htmlspecialchars($error, ENT_QUOTES, 'UTF-8');
         </label>
         <label class="field">
           <span class="field-label">Nama pengguna</span>
-          <input class="control" name="username" type="text" autocomplete="username" minlength="3" maxlength="50" pattern="[A-Za-z0-9._-]{3,50}" required value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>" placeholder="Contoh: nadia.putri">
+          <input class="control" name="username" type="text" autocomplete="username" minlength="3" maxlength="50" pattern="[A-Za-z0-9._\-]{3,50}" required value="<?= htmlspecialchars($username, ENT_QUOTES, 'UTF-8') ?>" placeholder="Contoh: nadia.putri">
           <span class="hint">3–50 karakter: huruf, angka, titik, garis bawah, atau tanda hubung.</span>
         </label>
         <label class="field">
@@ -123,11 +124,23 @@ $escapedError = htmlspecialchars($error, ENT_QUOTES, 'UTF-8');
         </label>
         <label class="field">
           <span class="field-label">Kata sandi</span>
-          <input class="control" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="4096" required placeholder="Minimal 8 karakter">
+          <span class="password-field">
+            <input class="control" id="register-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="4096" required placeholder="Minimal 8 karakter">
+            <button class="password-toggle" data-password-toggle type="button" aria-label="Tampilkan kata sandi" aria-controls="register-password" aria-pressed="false">
+              <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.2 4.1M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"/></svg>
+            </button>
+          </span>
         </label>
         <label class="field">
           <span class="field-label">Konfirmasi kata sandi</span>
-          <input class="control" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="4096" required placeholder="Ulangi kata sandi">
+          <span class="password-field">
+            <input class="control" id="register-password-confirmation" name="password_confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="4096" required placeholder="Ulangi kata sandi">
+            <button class="password-toggle" data-password-toggle type="button" aria-label="Tampilkan kata sandi" aria-controls="register-password-confirmation" aria-pressed="false">
+              <svg class="eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <svg class="eye-off-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a15 15 0 0 1-3.2 4.1M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"/></svg>
+            </button>
+          </span>
         </label>
         <button class="button login-submit" type="submit">Daftar akun <span aria-hidden="true">→</span></button>
         <p class="login-switch">Sudah punya akun? <a href="login.php">Masuk di sini</a></p>

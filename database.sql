@@ -1,9 +1,3 @@
-CREATE DATABASE IF NOT EXISTS pengaduan_sarana_sekolah
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE pengaduan_sarana_sekolah;
-
 CREATE TABLE users (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   username VARCHAR(50) NOT NULL,

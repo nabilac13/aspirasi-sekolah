@@ -28,7 +28,7 @@ Halaman siswa ada di `index.php`, sedangkan halaman admin ada di `admin.php`. Ke
 
 Login sudah menggunakan MySQL, tetapi data aspirasi pada antarmuka masih berupa prototipe `localStorage`. Data laporan belum disimpan atau diambil dari tabel MySQL.
 
-Logo dan favicon tersedia di folder `assets/` dan dimuat menggunakan path relatif agar ikut tampil saat folder proyek di-deploy.
+Logo, favicon, dan foto gedung untuk latar halaman autentikasi tersedia di folder `assets/` dan dimuat menggunakan path relatif agar ikut tampil saat folder proyek di-deploy.
 
 ## Alur aplikasi
 
