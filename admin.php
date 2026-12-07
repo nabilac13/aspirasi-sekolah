@@ -5,6 +5,11 @@ require_once __DIR__ . '/auth.php';
 $user = require_role('admin');
 $name = htmlspecialchars($user['name'], ENT_QUOTES, 'UTF-8');
 $username = htmlspecialchars($user['username'], ENT_QUOTES, 'UTF-8');
+$profileImage = htmlspecialchars((string) ($user['photo'] ?? ''), ENT_QUOTES, 'UTF-8');
+$profileError = htmlspecialchars((string) ($_SESSION['profile_error'] ?? ''), ENT_QUOTES, 'UTF-8');
+$profileSuccess = htmlspecialchars((string) ($_SESSION['profile_success'] ?? ''), ENT_QUOTES, 'UTF-8');
+unset($_SESSION['profile_error']);
+unset($_SESSION['profile_success']);
 $token = htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8');
 ?>
 <!doctype html>
@@ -24,7 +29,7 @@ $token = htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8');
   <script src="app.js" defer></script>
 </head>
 <body>
-  <div id="app" data-user-name="<?= $name ?>" data-username="<?= $username ?>" data-user-role="admin" data-csrf-token="<?= $token ?>"></div>
+  <div id="app" data-user-name="<?= $name ?>" data-username="<?= $username ?>" data-user-role="admin" data-profile-image="<?= $profileImage ?>" data-profile-error="<?= $profileError ?>" data-profile-success="<?= $profileSuccess ?>" data-csrf-token="<?= $token ?>"></div>
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
 </body>
 </html>

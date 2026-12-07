@@ -9,7 +9,10 @@ const CURRENT_USER = {
   name: app.dataset.userName,
   username: app.dataset.username,
   role: app.dataset.userRole,
-  csrfToken: app.dataset.csrfToken
+  csrfToken: app.dataset.csrfToken,
+  profileImage: app.dataset.profileImage,
+  profileError: app.dataset.profileError,
+  profileSuccess: app.dataset.profileSuccess
 };
 const STUDENT_NAME = CURRENT_USER.name;
 const STUDENT_CLASS = "Siswa";
@@ -19,6 +22,17 @@ let selectedId = null;
 let adminSearch = "";
 let adminStatus = "semua";
 let toastTimer;
+let mobileSidebarOpen = false;
+let sidebarCollapsed = readSidebarPreference();
+
+function readSidebarPreference() {
+  try {
+    return localStorage.getItem("aspirasi-sidebar-collapsed") === "true";
+  } catch (error) {
+    console.error("Gagal membaca preferensi sidebar.", error);
+    return false;
+  }
+}
 
 function icon(name, size = 18) {
   const paths = {
@@ -33,7 +47,12 @@ function icon(name, size = 18) {
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
     spark: '<path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3ZM19 16l1 2.5 2.5 1-2.5 1L19 23l-1-2.5-2.5-1 2.5-1L19 16Z"/>',
     message: '<path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8v.5Z"/>',
-    logout: '<path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>'
+    logout: '<path d="M10 17l5-5-5-5M15 12H3M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/>',
+    menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+    close: '<path d="m18 6-12 12M6 6l12 12"/>',
+    upload: '<path d="M12 16V4m0 0L7 9m5-5 5 5"/><path d="M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/>'
   };
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.reports}</svg>`;
 }
@@ -98,26 +117,56 @@ function saveData(next) {
 }
 
 function navigationButton(page, label, iconName, active) {
-  return `<button type="button" class="nav-button${active ? " active" : ""}" data-page="${page}">${icon(iconName)}${label}</button>`;
+  return `<button type="button" class="nav-button${active ? " active" : ""}" data-page="${page}">${icon(iconName)}<span class="nav-label">${label}</span></button>`;
 }
 
 function sidebar(isAdmin) {
   const studentLinks = navigationButton("form", "Buat pengaduan", "plus", studentPage === "form")
     + navigationButton("history", "Riwayat saya", "history", studentPage === "history");
-  const links = isAdmin ? `<a class="nav-button active" href="admin.php">${icon("reports")}Daftar aspirasi</a>` : studentLinks;
-  return `<aside class="sidebar">
-    <a class="brand" href="index.php"><img class="brand-mark" src="assets/aspirasi-logo.png" alt="Logo Aspirasi Sekolah"><span><span class="brand-name">Aspirasi Sekolah</span><span class="brand-tag">Peduli sarana, nyaman belajar</span></span></a>
+  const links = isAdmin ? `<a class="nav-button active" href="admin.php">${icon("reports")}<span class="nav-label">Daftar aspirasi</span></a>` : studentLinks;
+  return `<aside class="sidebar" id="app-sidebar">
+    <a class="brand" href="index.php"><img class="brand-mark" src="assets/aspirasi-logo.png" alt="Logo Aspirasi Sekolah"><span class="brand-copy"><span class="brand-name">Aspirasi Sekolah</span><span class="brand-tag">Peduli sarana, nyaman belajar</span></span></a>
     <div class="side-label">${isAdmin ? "Menu admin" : "Menu siswa"}</div><nav class="nav-list" aria-label="Navigasi utama">${links}</nav>
     <div class="side-note"><span class="side-note-icon">${icon("message", 17)}</span><strong>Ada yang perlu dibenahi?</strong><p>Masukanmu membantu sekolah menjadi tempat belajar yang lebih nyaman.</p></div>
     <div class="side-foot">Prototype · Data tersimpan di browser ini</div>
   </aside>`;
 }
 
+function avatarMarkup(size = "", image = CURRENT_USER.profileImage, name = CURRENT_USER.name) {
+  const initials = name.split(/\s+/).map(part => part[0]).slice(0, 2).join("").toUpperCase();
+  return image
+    ? `<img class="avatar-image${size ? ` ${size}` : ""}" src="${escapeHTML(image)}" alt="Foto profil ${escapeHTML(name)}">`
+    : `<span class="avatar${size ? ` ${size}` : ""}">${escapeHTML(initials)}</span>`;
+}
+
 function header(isAdmin, title) {
-  const initials = CURRENT_USER.name.split(/\s+/).map(part => part[0]).slice(0, 2).join("").toUpperCase();
-  return `<header class="topbar"><div><div class="crumb">${isAdmin ? "Ruang admin" : "Ruang siswa"} <span aria-hidden="true">/</span> ${escapeHTML(title)}</div><div class="top-title">${escapeHTML(title)}</div></div>
-    <div class="top-actions"><div class="profile"><div class="profile-copy"><div class="profile-name">${escapeHTML(CURRENT_USER.name)}</div><div class="profile-role">${isAdmin ? "Administrator" : "Siswa"}</div></div><span class="avatar">${escapeHTML(initials)}</span></div>
+  const isMobile = window.matchMedia("(max-width: 780px)").matches;
+  const expanded = isMobile ? mobileSidebarOpen : !sidebarCollapsed;
+  const sidebarAction = isMobile ? (mobileSidebarOpen ? "Tutup" : "Buka") : (sidebarCollapsed ? "Buka" : "Ciutkan");
+  return `<header class="topbar"><div class="topbar-heading"><button class="sidebar-toggle" type="button" data-sidebar-toggle aria-controls="app-sidebar" aria-expanded="${expanded}" aria-label="${sidebarAction} sidebar">${icon("menu", 19)}</button><div><div class="crumb">${isAdmin ? "Ruang admin" : "Ruang siswa"} <span aria-hidden="true">/</span> ${escapeHTML(title)}</div><div class="top-title">${escapeHTML(title)}</div></div></div>
+    <div class="top-actions"><button class="profile-trigger" type="button" data-profile-open aria-haspopup="dialog" aria-label="Kelola profil ${escapeHTML(CURRENT_USER.name)}"><span class="profile"><span class="profile-copy"><span class="profile-name">${escapeHTML(CURRENT_USER.name)}</span><span class="profile-role">${isAdmin ? "Administrator" : "Siswa"}</span></span>${avatarMarkup()}</span></button>
     <form class="logout-form" method="post" action="logout.php"><input type="hidden" name="csrf_token" value="${escapeHTML(CURRENT_USER.csrfToken)}"><button class="logout-button" type="submit">${icon("logout", 15)}<span>Keluar</span></button></form></div></header>`;
+}
+
+function profileDialog() {
+  const image = CURRENT_USER.profileImage
+    ? `<img class="profile-preview-image" src="${escapeHTML(CURRENT_USER.profileImage)}" alt="Foto profil saat ini">`
+    : `<span class="profile-preview-placeholder">${icon("user", 38)}</span>`;
+  const removeForm = CURRENT_USER.profileImage
+    ? `<form method="post" action="profile.php"><input type="hidden" name="csrf_token" value="${escapeHTML(CURRENT_USER.csrfToken)}"><input type="hidden" name="operation" value="remove"><button class="profile-remove-button" type="submit">${icon("trash", 16)} Hapus foto profil</button></form>`
+    : "";
+  return `<dialog class="profile-dialog" id="profile-dialog" aria-labelledby="profile-dialog-title"><section class="profile-dialog-card">
+    <button class="profile-dialog-close" type="button" data-profile-close aria-label="Tutup">${icon("close", 19)}</button>
+    <div class="profile-dialog-heading"><span class="eyebrow">AKUN ${IS_ADMIN_PAGE ? "ADMIN" : "SISWA"}</span><h2 id="profile-dialog-title">Foto profil</h2><p>Unggah foto JPG, PNG, atau WebP. Ukuran maksimal 2 MB.</p></div>
+    <div class="profile-preview">${image}</div>
+    <form class="profile-upload-form" method="post" action="profile.php" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="${escapeHTML(CURRENT_USER.csrfToken)}"><input type="hidden" name="operation" value="upload">
+      <label class="field"><span class="field-label">Pilih foto baru</span><input class="control profile-file-input" type="file" id="profile-image" name="profile_image" accept="image/jpeg,image/png,image/webp" required></label>
+      <span class="profile-form-error" aria-live="polite"></span>
+      <button class="button profile-save-button" type="submit">${icon("upload", 16)} Simpan foto</button>
+    </form>
+    ${removeForm}
+  </section></dialog>`;
 }
 
 function renderForm() {
@@ -192,7 +241,10 @@ function render() {
   const links = isAdmin ? navigationButton("admin", "Daftar aspirasi", "reports", true)
     : navigationButton("form", "Buat pengaduan", "plus", studentPage === "form") + navigationButton("history", "Riwayat saya", "history", studentPage === "history");
   const page = isAdmin ? renderAdmin(filtered, selectedItem) : studentPage === "form" ? renderForm() : renderHistory(mine, selectedItem);
-  app.innerHTML = `<div class="app-shell">${sidebar(isAdmin)}<main class="main">${header(isAdmin, title)}<div class="content"><nav class="mobile-nav" aria-label="Navigasi utama">${links}</nav>${page}<footer class="app-footer">© ${new Date().getFullYear()} Aspirasi Sekolah. Semua hak dilindungi.</footer></div></main></div>`;
+  const shellClasses = `app-shell${sidebarCollapsed ? " sidebar-collapsed" : ""}${mobileSidebarOpen ? " sidebar-open" : ""}`;
+  app.innerHTML = `<div class="${shellClasses}"><button class="sidebar-backdrop" type="button" data-sidebar-close aria-label="Tutup navigasi"></button>${sidebar(isAdmin)}<main class="main">${header(isAdmin, title)}<div class="content"><nav class="mobile-nav" aria-label="Navigasi utama">${links}</nav>${page}<footer class="app-footer">© ${new Date().getFullYear()} Aspirasi Sekolah. Semua hak dilindungi.</footer></div></main>${profileDialog()}</div>`;
+  if (CURRENT_USER.profileError) toast(CURRENT_USER.profileError, true);
+  else if (CURRENT_USER.profileSuccess) toast(CURRENT_USER.profileSuccess);
 }
 
 function submitReport(form) {
@@ -241,6 +293,38 @@ function updateReport(id, nextStatus, feedbackText) {
 }
 
 app.addEventListener("click", event => {
+  const sidebarToggle = event.target.closest("[data-sidebar-toggle]");
+  if (sidebarToggle) {
+    if (window.matchMedia("(max-width: 780px)").matches) {
+      mobileSidebarOpen = !mobileSidebarOpen;
+    } else {
+      sidebarCollapsed = !sidebarCollapsed;
+      try {
+        localStorage.setItem("aspirasi-sidebar-collapsed", String(sidebarCollapsed));
+      } catch (error) {
+        console.error("Gagal menyimpan preferensi sidebar.", error);
+      }
+    }
+    render();
+    return;
+  }
+  if (event.target.closest("[data-sidebar-close]")) {
+    mobileSidebarOpen = false;
+    render();
+    return;
+  }
+  if (event.target.closest("[data-profile-open]")) {
+    document.getElementById("profile-dialog").showModal();
+    return;
+  }
+  if (event.target.closest("[data-profile-close]")) {
+    document.getElementById("profile-dialog").close();
+    return;
+  }
+  if (event.target.id === "profile-dialog") {
+    event.target.close();
+    return;
+  }
   const pageButton = event.target.closest("[data-page]");
   if (pageButton) {
     const page = pageButton.dataset.page;
@@ -265,6 +349,17 @@ app.addEventListener("change", event => {
 });
 
 app.addEventListener("input", event => {
+  if (event.target.id === "profile-image") {
+    const error = app.querySelector(".profile-form-error");
+    const file = event.target.files && event.target.files[0];
+    if (file && file.size > 2 * 1024 * 1024) {
+      event.target.value = "";
+      error.textContent = "Ukuran foto maksimal 2 MB.";
+      return;
+    }
+    error.textContent = "";
+    return;
+  }
   if (event.target.id === "admin-search") {
     const start = event.target.selectionStart;
     adminSearch = event.target.value;

@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             try {
                 $statement = database()->prepare(
-                    'SELECT id, username, password_hash, nama_lengkap, nis, role
+                    'SELECT id, username, password_hash, nama_lengkap, nis, foto_profil, role
                      FROM users
                      WHERE username = :username
                      LIMIT 1'
@@ -47,6 +47,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'username' => $account['username'],
                     'name' => $account['nama_lengkap'],
                     'nis' => $account['nis'],
+                    'photo' => $account['foto_profil'],
                     'role' => $account['role'],
                 ];
                 unset($_SESSION['csrf_token']);
