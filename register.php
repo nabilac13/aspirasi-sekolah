@@ -58,7 +58,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             } else {
                 error_log('Registration database error: ' . $exception->getMessage());
                 http_response_code(503);
-                $error = 'Pendaftaran belum dapat diproses. Pastikan MySQL aktif dan konfigurasi database sudah benar.';
+                $driverCode = $exception->errorInfo[1] ?? null;
+                if (in_array($exception->getCode(), ['42S02', '42S22'], true)) {
+                    $error = 'Struktur database belum lengkap. Untuk database lama, jalankan database-profile-migration.sql jika kolom foto_profil belum ada; untuk instalasi baru, impor database.sql.';
+                } elseif ($driverCode === 1049) {
+                    $error = 'Nama database tidak ditemukan. Periksa konfigurasi database sesuai informasi dari hosting.';
+                } else {
+                    $error = 'Koneksi database gagal. Periksa host, nama database, username, dan password MySQL dari hosting.';
+                }
             }
         }
     }

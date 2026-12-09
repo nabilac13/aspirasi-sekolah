@@ -8,18 +8,42 @@ function database(): PDO
         return $connection;
     }
 
-    $host = getenv('ASPIRASI_DB_HOST');
-    $name = getenv('ASPIRASI_DB_NAME');
-    $username = getenv('ASPIRASI_DB_USER');
-    $password = getenv('ASPIRASI_DB_PASS');
+    $localConfig = [];
+    $localConfigPath = __DIR__ . '/config.local.php';
+    if (is_file($localConfigPath)) {
+        $loadedConfig = require $localConfigPath;
+        if (!is_array($loadedConfig)) {
+            throw new PDOException('config.local.php must return an array.');
+        }
+        $localConfig = $loadedConfig;
+    }
 
-    $host = $host === false || $host === '' ? 'localhost' : $host;
-    $name = $name === false || $name === '' ? 'pengaduan_sarana_sekolah' : $name;
-    $username = $username === false ? 'root' : $username;
-    $password = $password === false ? '' : $password;
+    $readSetting = static function (string $environmentName, string $configName, string $default) use ($localConfig): string {
+        $environmentValue = getenv($environmentName);
+        if ($environmentValue !== false && $environmentValue !== '') {
+            return $environmentValue;
+        }
+
+        $configValue = $localConfig[$configName] ?? null;
+        return is_string($configValue) && $configValue !== '' ? $configValue : $default;
+    };
+
+    $host = $readSetting('ASPIRASI_DB_HOST', 'host', 'localhost');
+    $name = $readSetting('ASPIRASI_DB_NAME', 'name', 'pengaduan_sarana_sekolah');
+    $username = $readSetting('ASPIRASI_DB_USER', 'username', 'root');
+    $password = $readSetting('ASPIRASI_DB_PASS', 'password', '');
+    $port = $readSetting('ASPIRASI_DB_PORT', 'port', '');
+    $configuredPort = $localConfig['port'] ?? null;
+    if ($port === '' && is_int($configuredPort) && $configuredPort > 0) {
+        $port = (string) $configuredPort;
+    }
+    $dsn = "mysql:host={$host};dbname={$name};charset=utf8mb4";
+    if ($port !== '') {
+        $dsn .= ";port={$port}";
+    }
 
     $connection = new PDO(
-        "mysql:host={$host};dbname={$name};charset=utf8mb4",
+        $dsn,
         $username,
         $password,
         [
